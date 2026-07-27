@@ -1,0 +1,20 @@
+{
+  "name": "screenr-signaling-server",
+  "version": "1.0.0",
+  "description": "WebRTC signaling server for ScreenR — screen recorder with mobile camera",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^5.5.0",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

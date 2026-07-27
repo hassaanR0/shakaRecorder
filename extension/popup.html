@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shaka Recorder</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────── -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <span class="logo-text">Shaka Recorder</span>
+    </div>
+    <div class="status-badge" id="statusBadge">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Ready</span>
+    </div>
+  </header>
+
+  <!-- ── Content ─────────────────────────────────────── -->
+  <div class="content">
+
+    <!-- Source selector -->
+    <div class="section-label">Video Source</div>
+    <div class="source-options" id="sourceOptions">
+      <div class="source-option active" data-source="screen-only">
+        <div class="icon">🖥️</div>
+        <div>
+          <div class="label">Screen Only</div>
+          <div class="sublabel">Record screen without camera overlay</div>
+        </div>
+      </div>
+      <div class="source-option" data-source="integrated">
+        <div class="icon">📷</div>
+        <div>
+          <div class="label">Integrated Webcam</div>
+          <div class="sublabel">Built-in camera as picture-in-picture</div>
+        </div>
+      </div>
+      <div class="source-option" data-source="mobile">
+        <div class="icon">📱</div>
+        <div>
+          <div class="label">Mobile Camera (QR)</div>
+          <div class="sublabel">Use your phone as a wireless webcam</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Code Card (shown for mobile source) -->
+    <div class="qr-card hidden" id="qrCard">
+      <div class="qr-container" id="qrContainer">
+        <canvas id="qrCanvas" width="256" height="256"></canvas>
+      </div>
+      <div class="qr-status" id="qrStatus">
+        <div class="spinner"></div>
+        <span id="qrStatusText">Waiting for device…</span>
+      </div>
+      <button class="copy-link-btn" id="copyLinkBtn" style="
+        margin-top: 16px;
+        padding: 10px 12px;
+        font-size: 11px;
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-zinc);
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        transition: var(--transition);
+      ">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span id="copyLinkText">Copy Pairing Link</span>
+      </button>
+    </div>
+
+    <!-- Error display -->
+    <div class="error-msg hidden" id="errorMsg"></div>
+
+    <!-- Server URL -->
+    <div class="server-row">
+      <span class="label">Server</span>
+      <input
+        type="text"
+        class="server-input"
+        id="serverInput"
+        value="http://localhost:3000"
+        spellcheck="false"
+      >
+    </div>
+
+    <!-- Audio toggle -->
+    <div class="settings-row">
+      <span class="label">Include system audio</span>
+      <div class="toggle active" id="audioToggle" role="switch" aria-checked="true" tabindex="0"></div>
+    </div>
+
+    <!-- Mic Source Selector -->
+    <div class="section-label" style="margin-top: 8px;">Microphone Source</div>
+    <div class="mic-options" id="micOptions">
+      <div class="mic-option active" data-mic="desktop" id="micDesktop">
+        <div class="mic-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </div>
+        <span>Desktop Mic</span>
+      </div>
+      <div class="mic-option" data-mic="mobile" id="micMobile">
+        <div class="mic-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+        </div>
+        <span>Mobile Mic</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Footer ──────────────────────────────────────── -->
+  <div class="footer">
+    <button class="record-btn ready" id="recordBtn">
+      <span class="dot"></span>
+      <span id="recordBtnText">Start Recording</span>
+    </button>
+    <div class="timer hidden" id="timer">00:00</div>
+  </div>
+
+  <script src="lib/qrcode-generator.min.js"></script>
+  <script src="lib/qrcode.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

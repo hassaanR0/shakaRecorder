@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0D0D11">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Shaka Recorder — Camera</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <span class="brand-text">Shaka Recorder</span>
+    </div>
+
+    <!-- Camera viewport -->
+    <div class="camera-wrapper" id="cameraWrapper">
+
+      <!-- Placeholder (shown before camera access) -->
+      <div class="camera-placeholder" id="cameraPlaceholder">
+        <div class="icon-circle">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </div>
+        <p>Requesting camera access…</p>
+      </div>
+
+      <!-- Live video preview -->
+      <video id="localPreview" autoplay playsinline muted></video>
+
+      <!-- Overlay badges -->
+      <div class="camera-overlay hidden" id="cameraOverlay">
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          STREAMING
+        </div>
+        <div class="quality-badge" id="qualityBadge">720p</div>
+      </div>
+
+      <!-- Switch camera button -->
+      <button class="switch-camera-btn hidden" id="switchCameraBtn" title="Switch camera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 16v4a2 2 0 0 1-2 2h-4"/>
+          <path d="M14 22l4-4-4-4"/>
+          <path d="M4 8V4a2 2 0 0 1 2-2h4"/>
+          <path d="M10 2L6 6l4 4"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Status section -->
+    <div class="status-section" id="statusSection">
+      <div class="connecting-spinner" id="connectingSpinner"></div>
+      <h2 class="status-title" id="statusTitle">Initializing…</h2>
+      <p class="status-subtitle" id="statusSubtitle">Setting up camera and connection</p>
+    </div>
+
+    <!-- Permission explanation card -->
+    <div class="permission-card hidden" id="permissionCard">
+      <h3>🔒 Camera Permission Required</h3>
+      <p>Shaka Recorder needs access to your front camera to stream video to your desktop. Direct WebRTC streaming requires camera authorization.</p>
+      <button class="action-btn" id="requestCameraBtn" style="margin-top: 12px; width: 100%; padding: 12px; background: var(--accent-emerald); border: none; border-radius: var(--radius-md); color: white; font-weight: 600; cursor: pointer;">Allow Camera Access</button>
+    </div>
+
+    <!-- Permission Guides (shown when blocked) -->
+    <div class="permission-guide-card hidden" id="permissionGuideCard" style="width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-zinc); border-radius: var(--radius-lg); padding: 20px; animation: fadeIn 0.3s ease;">
+      <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #FCA5A5; display: flex; align-items: center; gap: 8px;">
+        ⚠️ Camera Access is Blocked
+      </h3>
+      <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+        You've previously blocked camera access for this site. Browsers block subsequent prompt requests. Please follow these steps to unlock it:
+      </p>
+      
+      <div class="platform-tabs" style="display: flex; gap: 8px; margin-bottom: 14px;">
+        <button id="tabIosBtn" style="flex: 1; padding: 6px; font-size: 11px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-zinc); background: var(--bg-surface); color: white; cursor: pointer;">Safari (iOS)</button>
+        <button id="tabAndroidBtn" style="flex: 1; padding: 6px; font-size: 11px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-zinc); background: rgba(255,255,255,0.05); color: var(--text-secondary); cursor: pointer;">Chrome (Android)</button>
+      </div>
+
+      <div id="iosInstructions" style="font-size: 11px; color: var(--text-secondary); line-height: 1.6;">
+        <ol style="padding-left: 16px; margin: 0;">
+          <li style="margin-bottom: 6px;">Tap the <b>aA</b> or <b>Settings</b> icon in the left side of the address bar.</li>
+          <li style="margin-bottom: 6px;">Tap <b>Website Settings</b>.</li>
+          <li style="margin-bottom: 6px;">Change Camera permission from <i>Ask/Deny</i> to <b>Allow</b>.</li>
+          <li>Reload this page.</li>
+        </ol>
+      </div>
+
+      <div id="androidInstructions" class="hidden" style="font-size: 11px; color: var(--text-secondary); line-height: 1.6;">
+        <ol style="padding-left: 16px; margin: 0;">
+          <li style="margin-bottom: 6px;">Tap the <b>lock icon</b> or <b>settings icon</b> next to the URL in the address bar.</li>
+          <li style="margin-bottom: 6px;">Select <b>Permissions</b> or <b>Site settings</b>.</li>
+          <li style="margin-bottom: 6px;">Find <b>Camera</b> and switch it to <b>Allow</b>.</li>
+          <li>Reload this page.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Error container -->
+    <div class="error-container hidden" id="errorContainer">
+      <h3 id="errorTitle">Connection Failed</h3>
+      <p id="errorText">Unable to establish connection. Please try scanning the QR code again.</p>
+      <button class="retry-btn" id="retryBtn">Retry Connection</button>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
